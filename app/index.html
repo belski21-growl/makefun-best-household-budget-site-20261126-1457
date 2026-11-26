@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetKeluarga — Anggaran Rumah Tangga</title>
+<meta name="description" content="DompetKeluarga: catat pemasukan dan pengeluaran, atur anggaran tiap kategori, pantau tagihan dan target tabungan keluarga — semua tersimpan di perangkatmu.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Dompet<span>Keluarga</span></span>
+    </a>
+    <nav class="mainnav" aria-label="Navigasi utama">
+      <a href="#/" data-route="dashboard">Beranda</a>
+      <a href="#/transaksi" data-route="transaksi">Transaksi</a>
+      <a href="#/anggaran" data-route="anggaran">Anggaran</a>
+      <a href="#/tagihan" data-route="tagihan">Tagihan</a>
+      <a href="#/target" data-route="target">Target Tabungan</a>
+      <a href="#/laporan" data-route="laporan">Laporan</a>
+    </nav>
+    <p class="household-chip">Keluarga Hartono · November 2026</p>
+  </div>
+</header>
+<main id="app" class="wrap" aria-live="polite"></main>
+<footer class="sitefoot">
+  <div class="wrap">
+    <p><strong>DompetKeluarga</strong> — anggaran rumah tangga yang jujur: semua angka di atas adalah data contoh keluarga Hartono bulan November 2026, tersimpan di perambanmu sendiri dan bisa kamu ubah semuanya.</p>
+    <p class="foot-note">Tanpa akun, tanpa iklan, tanpa data yang keluar dari perangkatmu.</p>
+  </div>
+</footer>
+<script src="format.js"></script>
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
