@@ -85,6 +85,17 @@ main { padding: 26px 20px 40px; }
 /* Kartu ringkasan */
 .stat-label { font-size: .85rem; color: var(--abu); font-weight: 600; margin-bottom: 2px; }
 .stat-sub { font-size: .82rem; color: var(--abu-muda); margin-top: 4px; }
+.delta { font-weight: 700; font-size: .82rem; }
+.delta.up { color: var(--hijau); }
+.delta.down { color: var(--merah); }
+
+/* Kartu sisa aman dibelanjakan + cara memakai */
+.safe-card { background: var(--hijau-pucat); border-color: #bbf7d0; }
+.safe-card .big { color: var(--hijau-tua); }
+.per-day { font-size: 1rem; font-weight: 700; color: var(--abu); }
+.steps { margin: 4px 0 0; padding-left: 22px; }
+.steps li { margin-bottom: 10px; }
+.steps li:last-child { margin-bottom: 0; }
 
 /* Bilah progres anggaran */
 .bar-track { height: 10px; background: #f5f5f4; border-radius: 999px; overflow: hidden; }
@@ -163,4 +174,6 @@ input:focus, select:focus { outline: 2px solid var(--hijau); outline-offset: 1px
   .card { padding: 14px 15px; }
   .toolbar .field { min-width: 140px; }
   table { font-size: .86rem; }
+  .safe-card .big { font-size: 1.4rem; }
+  .steps { padding-left: 18px; }
 }

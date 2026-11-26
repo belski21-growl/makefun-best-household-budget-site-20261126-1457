@@ -34,6 +34,40 @@
     if (pct >= 80) return "bar-fill waspada";
     return "bar-fill";
   }
+  /* Delta vs bulan lalu (Oktober 2026, dari data 6 bulan di data.js). */
+  function deltaVs(now, before, goodWhenDown) {
+    var diff = now - before, pct = before ? diff / before * 100 : 0;
+    var arrow = diff > 0 ? "▲" : (diff < 0 ? "▼" : "—");
+    var sign = pct > 0 ? "+" : "";
+    var good = goodWhenDown ? diff < 0 : diff > 0;
+    var cls = diff === 0 ? "delta" : (good ? "delta up" : "delta down");
+    return '<span class="' + cls + '">' + arrow + " " + fmtRp(Math.abs(diff)) + " (" + sign + pct.toFixed(1).replace(".", ",") + "%) vs Okt</span>";
+  }
+  /* Sisa aman dibelanjakan (PocketGuard Leftover + Pace), semua dari data.js:
+     sisa uang − tagihan belum lunas − jatah tabungan bulan ini (Rp500.000,
+     dana darurat, lihat catatan g01). Hari berjalan pakai tanggal nyata;
+     di luar November 2026 dipakai hari transaksi terakhir (26). */
+  function safeToSpend(d, s) {
+    var now = new Date();
+    var inMonth = now.getFullYear() === 2026 && now.getMonth() === 10;
+    var dayNow = inMonth ? now.getDate() : 26;
+    if (dayNow < 1) dayNow = 1;
+    if (dayNow > 30) dayNow = 30;
+    var daysLeft = 30 - dayNow + 1;
+    var unpaidBills = sum(d.bills.filter(function (b) { return !b.paid; }), "amount");
+    var goalSetAside = 500000;
+    var safeTotal = s.left - unpaidBills - goalSetAside;
+    var perDay = Math.floor(safeTotal / daysLeft);
+    var paceDaily = Math.round(s.expense / dayNow);
+    var avgMonthly = Math.round(d.monthly.slice(0, 5).reduce(function (a, m) { return a + m.expense; }, 0) / 5);
+    var avgDaily = Math.round(avgMonthly / 30);
+    var projectedExpense = paceDaily * 30;
+    var projectedLeft = s.income - projectedExpense;
+    var paceVsAvg = Math.round((paceDaily - avgDaily) / avgDaily * 100);
+    return { dayNow: dayNow, daysLeft: daysLeft, unpaidBills: unpaidBills, goalSetAside: goalSetAside,
+      safeTotal: safeTotal, perDay: perDay, paceDaily: paceDaily, avgDaily: avgDaily,
+      projectedExpense: projectedExpense, projectedLeft: projectedLeft, paceVsAvg: paceVsAvg };
+  }
 
   function dashboard(d) {
     var s = summarize(d), spent = byCategory(d);
@@ -45,6 +79,8 @@
     var unpaid = d.bills.filter(function (b) { return !b.paid; });
     var unpaidTotal = sum(unpaid, "amount");
     var topGoal = d.goals.slice().sort(function (a, b) { return (b.saved / b.target) - (a.saved / a.target); })[0];
+    var safe = safeToSpend(d, s);
+    var paceWord = safe.paceVsAvg <= 0 ? "di bawah" : "di atas";
     var rows = recent.map(function (t) {
       return '<tr><td>' + fmtTanggal(t.date) + '</td><td>' + esc(t.name) +
         '</td><td><span class="cat-dot" style="background:' + catColor(d, t.category) + '"></span>' +
@@ -54,16 +90,29 @@
       var pct = Math.round(p.value / s.expense * 100);
       return '<span><span class="cat-dot" style="background:' + p.color + '"></span>' + esc(p.label) + ' ' + pct + '%</span>';
     }).join("");
+    var oct = d.monthly[4];
+    var octLeft = oct.income - oct.expense;
     return '' +
       '<div class="page-head"><div><h1>Beranda Keluarga Hartono</h1>' +
       '<p class="sub">Ringkasan uang keluarga bulan November 2026 — semua angka bisa diklik dan diubah di halamannya masing-masing.</p></div>' +
       '<a class="btn" href="#/transaksi">+ Catat Pengeluaran</a></div>' +
       '<div class="grid grid-4">' +
-        '<div class="card"><p class="stat-label">Pemasukan bulan ini</p><p class="big pos">' + fmtRp(s.income) + '</p><p class="stat-sub">4 sumber: gaji, freelance, jualan</p></div>' +
-        '<div class="card"><p class="stat-label">Pengeluaran bulan ini</p><p class="big neg">' + fmtRp(s.expense) + '</p><p class="stat-sub">' + d.transactions.length + ' transaksi tercatat</p></div>' +
-        '<div class="card"><p class="stat-label">Sisa uang</p><p class="big">' + fmtRp(s.left) + '</p><p class="stat-sub">' + Math.round(s.left / s.income * 100) + '% dari pemasukan belum terpakai</p></div>' +
-        '<div class="card"><p class="stat-label">Total tabungan terkumpul</p><p class="big">' + fmtRp(s.saved) + '</p><p class="stat-sub">4 target tabungan aktif</p></div>' +
+        '<div class="card"><p class="stat-label">Pemasukan bulan ini</p><p class="big pos">' + fmtRp(s.income) + '</p><p class="stat-sub">4 sumber: gaji, freelance, jualan</p><p class="stat-sub">' + deltaVs(s.income, oct.income) + '</p></div>' +
+        '<div class="card"><p class="stat-label">Pengeluaran bulan ini</p><p class="big neg">' + fmtRp(s.expense) + '</p><p class="stat-sub">' + d.transactions.length + ' transaksi tercatat</p><p class="stat-sub">' + deltaVs(s.expense, oct.expense, true) + '</p></div>' +
+        '<div class="card"><p class="stat-label">Sisa uang</p><p class="big">' + fmtRp(s.left) + '</p><p class="stat-sub">' + Math.round(s.left / s.income * 100) + '% dari pemasukan belum terpakai</p><p class="stat-sub">' + deltaVs(s.left, octLeft) + '</p></div>' +
+        '<div class="card"><p class="stat-label">Total tabungan terkumpul</p><p class="big">' + fmtRp(s.saved) + '</p><p class="stat-sub">4 target tabungan aktif</p><p class="stat-sub">Uang yang bisa ditabung bulan ini ' + deltaVs(s.left, octLeft) + '</p></div>' +
       '</div>' +
+      '<div class="card safe-card" style="margin-top:16px"><h2>Sisa aman dibelanjakan hari ini</h2>' +
+      '<p class="big">' + fmtRp(safe.perDay) + ' <span class="per-day">/ hari</span></p>' +
+      '<p>Sisa aman total <strong>' + fmtRp(safe.safeTotal) + '</strong> untuk <strong>' + safe.daysLeft + ' hari tersisa</strong> di November — sudah dikurangi tagihan belum lunas ' + fmtRp(safe.unpaidBills) + ' dan jatah tabungan bulan ini ' + fmtRp(safe.goalSetAside) + '.</p>' +
+      '<p class="muted">Proyeksi akhir bulan: kalau kecepatan belanja tetap ' + fmtRp(safe.paceDaily) + '/hari, pengeluaran November jadi sekitar ' + fmtRp(safe.projectedExpense) + ' dan sisa akhir bulan sekitar ' + fmtRp(safe.projectedLeft) + '. Kecepatan belanja ' + Math.abs(safe.paceVsAvg) + '% ' + paceWord + ' rata-rata 5 bulan terakhir (' + fmtRp(safe.avgDaily) + '/hari).</p></div>' +
+      '<div class="card" style="margin-top:16px"><h2>Cara memakai — setiap rupiah ada tugasnya</h2>' +
+      '<ol class="steps">' +
+      '<li><strong>Beri tugas tiap rupiah.</strong> Begitu gajian masuk, alokasikan dulu ke tiap kategori sampai habis. Uang tanpa tugas gampang bocor.</li>' +
+      '<li><strong>Siapkan pengeluaran tak rutin.</strong> SPP, servis motor, dan iuran yang tidak datang tiap bulan — sisihkan sedikit tiap bulan supaya tidak kaget.</li>' +
+      '<li><strong>Geser dana saat jebol.</strong> Kalau satu kategori lewat anggaran, ambil dari kategori yang masih longgar. Jangan tambah utang untuk menutupnya.</li>' +
+      '<li><strong>Cek umur uang.</strong> Lihat kartu di atas: makin lama uang bertahan sebelum dibelanjakan, makin sehat keuangan keluarga.</li>' +
+      '</ol></div>' +
       '<div class="grid grid-2" style="margin-top:16px">' +
         '<div class="card"><h2>Pengeluaran per kategori</h2>' + donutChart(parts, 210) +
           '<div class="legend">' + legend + '</div></div>' +
@@ -108,7 +157,8 @@
     }).join("");
     return '' +
       '<div class="page-head"><div><h1>Transaksi</h1>' +
-      '<p class="sub">' + d.transactions.length + ' pengeluaran tercatat bulan ini, total ' + fmtRp(s.expense) + '. Tambah, ubah, atau hapus — angka di semua halaman ikut berubah.</p></div></div>' +
+      '<p class="sub">' + d.transactions.length + ' pengeluaran tercatat bulan ini, total ' + fmtRp(s.expense) + '. Tambah, ubah, atau hapus — angka di semua halaman ikut berubah.</p></div>' +
+      '<button class="btn ghost" data-action="export-tx">Unduh CSV transaksi</button></div>' +
       '<div class="card" style="margin-bottom:16px"><h2>Catat pengeluaran baru</h2>' +
       '<form class="inline-form" id="tx-form">' +
         '<div><label for="tx-name">Keterangan</label><input id="tx-name" name="name" required maxlength="80" placeholder="cth. Belanja pasar pagi"></div>' +
@@ -134,7 +184,8 @@
     var over = d.categories.filter(function (c) { return (spent[c.id] || 0) > c.budget; });
     return '' +
       '<div class="page-head"><div><h1>Anggaran per Kategori</h1>' +
-      '<p class="sub">Total anggaran ' + fmtRp(totalBudget) + ', sudah terpakai ' + fmtRp(totalSpent) + ' (' + Math.round(totalSpent / totalBudget * 100) + '%). Bar kuning berarti hampir habis, bar merah berarti sudah lewat.</p></div></div>' +
+      '<p class="sub">Total anggaran ' + fmtRp(totalBudget) + ', sudah terpakai ' + fmtRp(totalSpent) + ' (' + Math.round(totalSpent / totalBudget * 100) + '%). Bar kuning berarti hampir habis, bar merah berarti sudah lewat.</p></div>' +
+      '<button class="btn ghost" data-action="export-budget">Unduh CSV anggaran</button></div>' +
       '<div class="card">' + rows + '</div>' +
       (over.length
         ? '<div class="tip"><strong>Perhatian:</strong> ' + over.map(function (c) { return esc(c.name); }).join(", ") + ' sudah melewati anggaran. Pindahkan sisa dari kategori yang masih longgar, atau naikkan anggarannya dengan tombol “Ubah anggaran”.</div>'

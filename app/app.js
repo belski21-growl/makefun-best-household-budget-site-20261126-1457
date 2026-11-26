@@ -50,6 +50,40 @@
     return Number.isFinite(n) && n > 0 ? n : null;
   }
 
+  /* Ekspor CSV client-side (Blob, tanpa network): transaksi + anggaran. */
+  function csvCell(v) {
+    var s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function downloadCsv(filename, header, rows) {
+    var lines = [header.map(csvCell).join(",")];
+    rows.forEach(function (r) { lines.push(r.map(csvCell).join(",")); });
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function exportTransactions() {
+    var sorted = state.transactions.slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+    downloadCsv("dompetkeluarga-transaksi-2026-11.csv",
+      ["Tanggal", "Keterangan", "Kategori", "Jumlah (Rp)"],
+      sorted.map(function (t) {
+        return [t.date, t.name, window.Views.catName(state, t.category), t.amount];
+      }));
+  }
+  function exportBudget() {
+    downloadCsv("dompetkeluarga-anggaran-2026-11.csv",
+      ["Kategori", "Anggaran (Rp)", "Terpakai (Rp)", "Sisa (Rp)", "Terpakai (%)"],
+      state.categories.map(function (c) {
+        var used = state.transactions
+          .filter(function (t) { return t.category === c.id; })
+          .reduce(function (s, t) { return s + t.amount; }, 0);
+        return [c.name, c.budget, used, Math.max(0, c.budget - used), Math.round(used / c.budget * 100)];
+      }));
+  }
+
   function onAddTransaction(ev) {
     ev.preventDefault();
     var form = ev.target;
@@ -75,6 +109,8 @@
     var action = btn.getAttribute("data-action");
     var id = btn.getAttribute("data-id");
 
+    if (action === "export-tx") { exportTransactions(); return; }
+    if (action === "export-budget") { exportBudget(); return; }
     if (action === "del-tx") {
       var tx = state.transactions.find(function (t) { return t.id === id; });
       if (tx && window.confirm("Hapus transaksi “" + tx.name + "” (" + fmtRp(tx.amount) + ")?")) {
