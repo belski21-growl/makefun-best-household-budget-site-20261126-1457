@@ -1,41 +1,84 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DompetKeluarga — Anggaran Rumah Tangga</title>
-<meta name="description" content="DompetKeluarga: catat pemasukan dan pengeluaran, atur anggaran tiap kategori, pantau tagihan dan target tabungan keluarga — semua tersimpan di perangkatmu.">
-<link rel="stylesheet" href="style.css">
+<title>DompetKeluarga: buku kas rumah Keluarga Hartono</title>
+<meta name="description" content="Buku kas rumah tangga Indonesia: 12 bulan catatan, metode amplop, dan setiap rupiah punya tugasnya.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#/">
-      <span class="brand-mark" aria-hidden="true">◈</span>
-      <span class="brand-name">Dompet<span>Keluarga</span></span>
-    </a>
-    <nav class="mainnav" aria-label="Navigasi utama">
-      <a href="#/" data-route="dashboard">Beranda</a>
-      <a href="#/transaksi" data-route="transaksi">Transaksi</a>
-      <a href="#/anggaran" data-route="anggaran">Anggaran</a>
-      <a href="#/tagihan" data-route="tagihan">Tagihan</a>
-      <a href="#/target" data-route="target">Target Tabungan</a>
-      <a href="#/laporan" data-route="laporan">Laporan</a>
+<a class="skip" href="#view">Lewati ke isi</a>
+
+<header class="site-head">
+  <div class="head-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30">
+          <rect x="2.5" y="7" width="27" height="19" rx="4" fill="#f8f3e7"/>
+          <path d="M2.5 12.5h27" stroke="#0e3b2a" stroke-width="2"/>
+          <circle cx="23" cy="19" r="2.4" fill="#0e3b2a"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>DompetKeluarga</strong>
+        <small>Buku kas rumah Keluarga Hartono</small>
+      </span>
+    </div>
+
+    <nav class="site-nav" aria-label="Navigasi utama">
+      <a href="#/" data-nav="beranda">Beranda</a>
+      <a href="#/transaksi" data-nav="transaksi">Transaksi</a>
+      <a href="#/anggaran" data-nav="anggaran">Anggaran</a>
+      <a href="#/tagihan" data-nav="tagihan">Tagihan</a>
+      <a href="#/target" data-nav="target">Target</a>
+      <a href="#/laporan" data-nav="laporan">Laporan</a>
+      <a href="#/kalkulator" data-nav="kalkulator">Kalkulator</a>
+      <a href="#/perencana" data-nav="perencana">Perencana</a>
+      <a href="#/wawasan" data-nav="wawasan">Wawasan</a>
     </nav>
-    <p class="household-chip">Keluarga Hartono · November 2026</p>
+  </div>
+  <div class="head-strip">
+    <div class="head-inner strip-inner">
+      <span class="strip-item" id="strip-month">Periode: November 2026</span>
+      <span class="strip-item" id="strip-note">Data 1 sampai 26 November 2026</span>
+      <span class="strip-item strip-right">Setiap rupiah ada tugasnya</span>
+    </div>
   </div>
 </header>
-<main id="app" class="wrap" aria-live="polite"></main>
-<footer class="sitefoot">
-  <div class="wrap">
-    <p><strong>DompetKeluarga</strong> — anggaran rumah tangga yang jujur: semua angka di atas adalah data contoh keluarga Hartono bulan November 2026, tersimpan di perambanmu sendiri dan bisa kamu ubah semuanya.</p>
-    <p class="foot-note">Tanpa akun, tanpa iklan, tanpa data yang keluar dari perangkatmu.</p>
+
+<main id="view" class="page" tabindex="-1" aria-live="polite"></main>
+
+<footer class="site-foot">
+  <div class="head-inner foot-inner">
+    <div class="foot-lead">
+      <strong>DompetKeluarga</strong>
+      <p>Buku kas satu keluarga Indonesia. Rupiah, gajian awal bulan, THR Lebaran, arisan, iuran RT, dan SPP.
+        Semua angka disimpan di peramban ini, tanpa jaringan.</p>
+      <p class="muted">Kompetisi: best-household-budget-site-20261126-1457. Situs statis, tanpa build step, jalan luring.</p>
+    </div>
+    <div class="foot-cols">
+      <div>
+        <h4>Halaman</h4>
+        <a href="#/transaksi">Transaksi</a>
+        <a href="#/anggaran">Anggaran</a>
+        <a href="#/laporan">Laporan</a>
+        <a href="#/wawasan">Wawasan</a>
+      </div>
+      <div>
+        <h4>Alat</h4>
+        <a href="#/kalkulator">Kalkulator</a>
+        <a href="#/perencana">Perencana</a>
+        <a href="#/tagihan">Tagihan</a>
+        <a href="#/target">Target tabungan</a>
+      </div>
+    </div>
   </div>
 </footer>
-<script src="format.js"></script>
-<script src="data.js"></script>
-<script src="charts.js"></script>
-<script src="views.js"></script>
-<script src="app.js"></script>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./app.js"></script>
 </body>
 </html>
